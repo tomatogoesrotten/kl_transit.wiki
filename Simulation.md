@@ -338,9 +338,17 @@ one.
 
 The way to live with that is to keep the golden test pinned to a saved copy of `network.json` that
 does not move, and to write the checks that run against the *fresh* feed as general rules instead:
-every line has trains at 08:00 on a weekday, nothing runs at 03:00, no train exceeds 120 km/h,
+every line has trains at 08:00 on a weekday, nothing runs at 03:00, no train goes implausibly fast,
 station projections stay within a few hundred metres of the track. Those stay true across timetable
 changes, and they are the ones that should fail a refresh loudly.
+
+One trap in that last idea, worth knowing before the check is written. `GUIDE.md` suggests "no train
+moves faster than 120 km/h" as a refresh rule. Measure that against the **timetabled average between
+two stops** and the current feed's fastest run is 89.9 km/h, on the Sri Petaling line between `SP24`
+and `SP25`: 1,747 metres in 70 seconds. Measure it against the **eased position on screen** and the
+same run peaks at about 135 km/h, because smoothstep's maximum speed is 1.5 times the average. The
+data is fine; the naive version of the check is not. Write it against the timetable, not against the
+animation.
 
 ## One ported bug, left in on purpose
 
